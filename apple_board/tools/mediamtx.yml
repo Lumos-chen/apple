@@ -1,0 +1,51 @@
+###############################################
+# apple_board 用的 mediamtx 配置（最小集）
+#
+# 为什么必须显式写这个文件：
+#   mediamtx v1.0 以后**不再默认接受任意路径名**。裸跑的话它会以空配置启动，
+#   客户端一连就报：
+#       path 'live' is not configured
+#   而 gst 那边看到的是 `Got error response: 400 (Bad Request)` ——
+#   报的是推流失败，真因却在服务端的路径配置上，隔了两层。
+#   所以 paths 下面必须有一条明确叫 live 的。
+#
+# 为什么不用随包下载的那份 mediamtx.yml：
+#   它不会自动被读到。mediamtx 依次找
+#     ./mediamtx.yml、/usr/local/etc/mediamtx.yml、/usr/etc/mediamtx.yml、
+#     /etc/mediamtx/mediamtx.yml
+#   而我们把二进制放在 /opt/apple_board/ —— 一个都不匹配，于是它"找不到配置"，
+#   只在日志里留一行 WAR 就继续跑了（危险的是**它照样启动**，看着像成功）。
+#   rtsp.sh 里是**显式把路径当参数传进去**的，不依赖它去哪找。
+###############################################
+
+logLevel: info
+
+# ---- 只开 RTSP ----
+# 板子挂在手机热点上，没有理由给 RTMP/HLS/WebRTC/SRT/MoQ 各开一个端口，
+# 那些服务连证书都会自己生成到当前目录里。
+rtsp: true
+rtspAddress: :8554
+rtmp: false
+hls: false
+webrtc: false
+srt: false
+moq: false
+api: false
+metrics: false
+pprof: false
+playback: false
+
+# ⚠️ rtspTransports 故意**不设置**，用默认的 [udp, multicast, tcp]。
+#   客户端要 UDP 就给 UDP、要 TCP 就给 TCP，兼容性最好。
+#   实测 gst 的 rtspclientsink 默认走 UDP，VLC 也是；强行只留 TCP
+#   会让两边都连不上，除非同时在客户端也指定 TCP —— 那是两处要一起改的事，
+#   没有实测证据说明 UDP 在这条链路上不行之前，不做。
+
+paths:
+  # ⚠️ 这个名字必须和推流端/拉流端的 URL 末尾对上：
+  #       rtsp://<板子IP>:8554/live
+  #   改这里就要同时改 rtsp.sh 里的 APPLE_RTSP_URL 和 C++ 里的推流地址。
+  live:
+    # publisher = 等别人往这里推流（我们的 C++ 就是推流方）。
+    # 不要写成 source: rtsp://... —— 那是让 mediamtx 主动去拉别人的流。
+    source: publisher

@@ -1,0 +1,17 @@
+*.md
+!/README.md
+/build/
+build/
+build-*/
+__pycache__/
+*.pyc
+*.log
+.vscode/
+*.pt
+*.onnx
+*.rknn
+apple_yolo_v1/images/
+apple_yolo_v1/labels/
+apple_board/third_party/sysroot/
+rknn_convert/calib/
+rknn_convert/reports/

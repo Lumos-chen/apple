@@ -1,0 +1,9 @@
+path: .
+train: images/train
+val: images/val
+nc: 4
+names:
+  0: healthy
+  1: wound_bite
+  2: rotten
+  3: burn_other

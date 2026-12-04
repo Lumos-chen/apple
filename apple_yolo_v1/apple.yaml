@@ -1,0 +1,16 @@
+# 苹果损伤检测 —— 4 分类
+#
+# 注意 path 必须是绝对路径：
+#   ultralytics/data/utils.py:623-625 里，相对 path 会相对 DATASETS_DIR 解析
+#   （ultralytics 设置里的 datasets_dir，默认 ~/datasets），而不是相对本文件。
+#   原来的 data.yaml 写的是 `path: .`，会被解析成 C:/Users/Administrator/datasets，
+#   训练时直接报 "dataset not found"。
+path: C:/Users/Administrator/Desktop/linux应用/apple_yolo_v1
+train: images/train
+val: images/val
+nc: 4
+names:
+  0: healthy
+  1: wound_bite
+  2: rotten
+  3: burn_other
